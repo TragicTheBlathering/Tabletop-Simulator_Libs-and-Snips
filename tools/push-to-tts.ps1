@@ -18,9 +18,10 @@
 
     HOW FILES ARE FOUND (the same rules as TTS Tools)
         require("cards/deal")          scripts\cards\deal.lua
-        require("_libs/cards")         _libs\cards.lua
+        require("debug/dprint")        _libs\debug\dprint.lua
         <Include src="ui/menu" />      scripts\ui\menu.xml
-    Paths start from the mod's scripts folder, then from the folder holding _libs.
+    Paths start from the mod's scripts folder, then from _libs, so the mod's own file wins
+    if both have one. require("_libs/debug/dprint") works too.
     A .lua file wins over a .ttslua file. A folder can be asked for if it holds index.lua.
     An <Include> goes first on its line. Inside an included file, <Include> paths start
     from that file's own folder instead.
@@ -262,7 +263,7 @@ try {
     while ($root -and -not (Test-Path -LiteralPath (Join-Path $root '_libs') -PathType Container)) { $root = Split-Path $root }
     if (-not $root) { Stop-Push "Can't find a _libs folder next to $modFolder, or in any folder above it." }
     $root = $root.TrimEnd('\')
-    $searchFolders = @($scripts, $root)
+    $searchFolders = @($scripts, "$root\_libs", $root)
 
     $builds = [ordered]@{}
     $objects = "$scripts\.tts\objects"
